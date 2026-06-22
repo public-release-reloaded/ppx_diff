@@ -151,11 +151,11 @@ module Row : sig
     (* Helper representing the type actually used by [core_diff]. Will look like:
 
        1. [txt]
-       2. local_ (t1, t2, ...) Tuples.TupleN.For_inlined_tuple.t = local_ (
+       2. (t1, t2, ...) Tuples.TupleN.For_inlined_tuple.t = (
           [{ global = txt1 }], [{ global = txt2 }], ...)
-       3. local_ [{ R_record.field_a = txt_a ; field_b = txt_b }]
+       3. [{ R_record.field_a = txt_a ; field_b = txt_b }]
 
-       (For [2] and [3] the local_ keyword is only used for expresions, not for patterns.)
+       (For [2] and [3] the keyword is only used for expresions, not for patterns.)
     *)
     val derived_on
       :  ?skip_local:bool
@@ -507,8 +507,8 @@ let get ~builder ~rows ~maybe_polymorphic:mp =
            (*=The | A, A case *)
            [%expr Optional_diff.get_none ()]
          | Some diff ->
-           (* B: d = get_B ~from ~to_ T: d = get_T ~from:(local_ ([{ global = from1 }],
-              ...)) ~to_:... R: d = get_R ~from:(local_ [{ field_a = from_a;...}])
+           (* B: d = get_B ~from ~to_ T: d = get_T ~from:(([{ global = from1 }],
+              ...)) ~to_:... R: d = get_R ~from:([{ field_a = from_a;...}])
               ~to_:...
            *)
            let d =
@@ -622,14 +622,14 @@ let apply_exn ~rows ~builder ~maybe_polymorphic:mp =
                     OR
                     {[
                       let ({ global = to_1 }, { global = to_2 }, ...) =
-                        apply_t (local_ ({ global = derived_on1 } , { global = derived_on2 }, ....)) diff
+                        apply_t (({ global = derived_on1 } , { global = derived_on2 }, ....)) diff
                       in
                       T (to_1, to_2, ...)
                     ]}
                     OR
                     {[
                       let { R_record.field_a = to_a ; ... } =
-                        apply_r (local_ { R_record.field_a = derived_on_a ; ... }) diff
+                        apply_r ({ R_record.field_a = derived_on_a ; ... }) diff
                       in
                       R { field_a = to_a ; ... }
                     ]}
@@ -755,7 +755,7 @@ let of_list ~rows ~maybe_polymorphic:mp ~builder =
 
        If there is only one row, there are no error cases.
     *)
-    pexp_function
+    pexp_function_cases
       ([ Option.some_if
            (Option.is_some (Row.diff row))
            (case ~lhs:[%pat? [%p r row Diff Prefix.diff |> p]] ~rhs:[%expr diff])
@@ -833,7 +833,7 @@ let of_list ~rows ~maybe_polymorphic:mp ~builder =
                        let case row which return =
                          case ~lhs:[%pat? [%p r row which any |> p]] ~rhs:return
                        in
-                       pexp_function
+                       pexp_function_cases
                          (List.map diff_rows ~f:(fun (row, _) ->
                             case row Diff [%expr true])
                           @ List.map set_rows ~f:(fun row -> case row Set [%expr false]))]

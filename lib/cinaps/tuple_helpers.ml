@@ -75,7 +75,7 @@ let tuple_mli size =
   let get_functions =
     List.map nums ~f:(fun i ->
       [%string
-        {|(from: %{var i} -> to_: %{var i} -> local_ %{diff_var i} Optional_diff.t)|}])
+        {|(from: %{var i} -> to_: %{var i} -> %{diff_var i} Optional_diff.t)|}])
     |> String.concat ~sep:"\n -> "
   in
   let apply_functions' =
@@ -84,7 +84,7 @@ let tuple_mli size =
   let apply_functions = apply_functions' |> String.concat ~sep:"\n -> " in
   let of_list_functions' =
     List.map nums ~f:(fun i ->
-      [%string {|(%{diff_var i} list -> local_ %{diff_var i} Optional_diff.t)|}])
+      [%string {|(%{diff_var i} list -> %{diff_var i} Optional_diff.t)|}])
   in
   let of_list_and_apply_functions =
     List.zip_exn of_list_functions' apply_functions'
@@ -93,15 +93,15 @@ let tuple_mli size =
   in
   let function_declarations ~local =
     let derived_on_type =
-      if local then sprintf "local_ %s" derived_on_type else derived_on_type
+      if local then sprintf "%s" derived_on_type else derived_on_type
     in
     [%string
       {|
-        val get : %{get_functions} -> from: %{derived_on_type} -> to_: %{derived_on_type} -> local_ %{diff_type} Optional_diff.t
+        val get : %{get_functions} -> from: %{derived_on_type} -> to_: %{derived_on_type} -> %{diff_type} Optional_diff.t
 
         val apply_exn : %{apply_functions} -> %{derived_on_type} -> %{diff_type} -> %{derived_on_type}
 
-        val of_list_exn : %{of_list_and_apply_functions} -> %{diff_type} list -> local_ %{diff_type} Optional_diff.t
+        val of_list_exn : %{of_list_and_apply_functions} -> %{diff_type} list -> %{diff_type} Optional_diff.t
          |}]
   in
   let create_args ~optional =
@@ -114,7 +114,7 @@ let tuple_mli size =
   let create_of_variants_args =
     List.map nums ~f:(fun i ->
       [%string
-        {|%{create_arg i}:local_ ((%{diff_var i}, %{entry_diff_type ~size}) Of_variant.t) |}])
+        {|%{create_arg i}:((%{diff_var i}, %{entry_diff_type ~size}) Of_variant.t) |}])
     |> String.concat ~sep:" -> "
   in
   [%string
