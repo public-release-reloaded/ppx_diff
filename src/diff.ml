@@ -51,8 +51,8 @@ module Functions = struct
       let derived_on_modes =
         if derived_on_type_is_local then Modes.local ~loc else Modes.none
       in
-      (* Generate the parametrized functions, e.g. (from:'a -> to_:'a -> local_ 'a_diff
-         Optional_diff.t) (from:'b -> to_:'b -> local_ 'b_diff Optional_diff.t)
+      (* Generate the parametrized functions, e.g. (from:'a -> to_:'a -> 'a_diff
+         Optional_diff.t) (from:'b -> to_:'b -> 'b_diff Optional_diff.t)
       *)
       Jane_ast.tarrow_maybe
         (List.concat_map vars ~f:(fun var ->
